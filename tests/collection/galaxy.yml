@@ -1,0 +1,10 @@
+---
+namespace: test
+name: example
+version: 0.1.0
+readme: README.md
+authors:
+  - Sergey Kanafyev
+description: Collection for testing the publish action
+license:
+  - MIT

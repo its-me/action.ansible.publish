@@ -1,0 +1,49 @@
+name: Ansible Galaxy publish
+description: Build an Ansible collection and publish it to Ansible Galaxy
+author: Sergey Kanafyev
+
+branding:
+  icon: upload-cloud
+  color: blue
+
+inputs:
+  api-key:
+    description: Ansible Galaxy API key. Required unless dry-run is true.
+    required: false
+    default: ''
+  path:
+    description: Directory of the collection (with galaxy.yml), relative to the workspace.
+    required: false
+    default: '.'
+  tag:
+    description: Git tag that must match the collection version, as v1.2.3 or 1.2.3. Empty to skip the check.
+    required: false
+    default: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+  server:
+    description: Galaxy server API URL.
+    required: false
+    default: https://galaxy.ansible.com/api/
+  dry-run:
+    description: Set to "true" to build and check the collection without publishing it.
+    required: false
+    default: 'false'
+
+outputs:
+  namespace:
+    description: Collection namespace.
+  name:
+    description: Collection name.
+  version:
+    description: Collection version.
+  url:
+    description: Galaxy page of the published version. Empty for servers other than galaxy.ansible.com.
+
+runs:
+  using: docker
+  image: Dockerfile
+  env:
+    GALAXY_API_KEY: ${{ inputs.api-key }}
+    COLLECTION_PATH: ${{ inputs.path }}
+    TAG: ${{ inputs.tag }}
+    SERVER: ${{ inputs.server }}
+    DRY_RUN: ${{ inputs.dry-run }}

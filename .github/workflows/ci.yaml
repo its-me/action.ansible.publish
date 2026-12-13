@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dry-run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - id: publish
+        uses: $/
+        with:
+          path: tests/collection
+          tag: v0.1.0
+          dry-run: true
+      - name: Check outputs
+        env:
+          NAMESPACE: ${{ steps.publish.outputs.namespace }}
+          NAME: ${{ steps.publish.outputs.name }}
+          VERSION: ${{ steps.publish.outputs.version }}
+          URL: ${{ steps.publish.outputs.url }}
+        run: |
+          test "$NAMESPACE.$NAME $VERSION" = "test.example 0.1.0"
+          test "$URL" = "https://galaxy.ansible.com/ui/repo/published/test/example/?version=0.1.0"
+
+  tag-mismatch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - id: publish
+        continue-on-error: true
+        uses: $/
+        with:
+          path: tests/collection
+          tag: v9.9.9
+          dry-run: true
+      - name: Expect the version check to fail
+        if: steps.publish.outcome != 'failure'
+        run: exit 1
+
+  missing-api-key:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - id: publish
+        continue-on-error: true
+        uses: $/
+        with:
+          path: tests/collection
+      - name: Expect publishing without an API key to fail
+        if: steps.publish.outcome != 'failure'
+        run: exit 1
