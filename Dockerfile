@@ -1,4 +1,4 @@
-FROM ghcr.io/its-me/ansible:latest
+FROM ghcr.io/its-me/ansible:core
 
 COPY entrypoint.sh /entrypoint.sh
 
